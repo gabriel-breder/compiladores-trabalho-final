@@ -1,0 +1,169 @@
+package parser;
+
+import java_cup.runtime.*;
+import lexer.*;
+
+terminal String TYPE;
+terminal IF, ELSE, WHILE, RETURN;
+terminal String ID;
+terminal Integer NUM;
+terminal LEFT_BRACE, RIGHT_BRACE;
+terminal LEFT_PARENTESES, RIGHT_PARENTESES;
+terminal LEFT_BRACKETS, RIGHT_BRACKETS;
+terminal SEMICOLON, COMMA;
+terminal ASSIGN, EQUALS, NOT_EQUALS;
+terminal LESS_THAN, LESS_EQUAL, GREATER_THAN, GREATER_EQUAL;
+terminal PLUS, MINUS, MULT, DIV;
+
+non terminal program;
+non terminal declaration_list;
+non terminal declaration;
+non terminal var_declaration;
+non terminal fun_declaration;
+non terminal params;
+non terminal param_list;
+non terminal param;
+non terminal compound_stmt;
+non terminal local_declarations;
+non terminal statement_list;
+non terminal statement;
+non terminal expression_stmt;
+non terminal selection_stmt;
+non terminal iteration_stmt;
+non terminal return_stmt;
+non terminal expression;
+non terminal var;
+non terminal simple_expression;
+non terminal relop;
+non terminal additive_expression;
+non terminal addop;
+non terminal term;
+non terminal mulop;
+non terminal factor;
+non terminal call;
+non terminal args;
+non terminal arg_list;
+
+precedence nonassoc ELSE;
+precedence left PLUS, MINUS;
+precedence left MULT, DIV;
+precedence nonassoc LESS_THAN, LESS_EQUAL, GREATER_THAN, GREATER_EQUAL, EQUALS, NOT_EQUALS;
+
+start with program;
+
+program ::= declaration_list
+          ;
+
+declaration_list ::= declaration_list declaration
+                   | declaration
+                   ;
+
+declaration ::= var_declaration
+              | fun_declaration
+              ;
+
+var_declaration ::= TYPE:t ID:id SEMICOLON
+                  | TYPE:t ID:id LEFT_BRACKETS NUM:n RIGHT_BRACKETS SEMICOLON
+                  ;
+
+fun_declaration ::= TYPE:t ID:id LEFT_PARENTESES params RIGHT_PARENTESES compound_stmt
+                  | TYPE:t ID:id LEFT_PARENTESES TYPE:tv RIGHT_PARENTESES compound_stmt
+                  ;
+
+params ::= param_list
+         | /* vazio */
+         ;
+
+param_list ::= param_list COMMA param
+             | param
+             ;
+
+param ::= TYPE:t ID:id
+        | TYPE:t ID:id LEFT_BRACKETS RIGHT_BRACKETS
+        ;
+
+compound_stmt ::= LEFT_BRACE local_declarations statement_list RIGHT_BRACE
+                ;
+
+local_declarations ::= local_declarations var_declaration
+                     | /* vazio */
+                     ;
+
+statement_list ::= statement_list statement
+                 | /* vazio */
+                 ;
+
+statement ::= expression_stmt
+            | compound_stmt
+            | selection_stmt
+            | iteration_stmt
+            | return_stmt
+            ;
+
+expression_stmt ::= expression SEMICOLON
+                  | SEMICOLON
+                  ;
+
+selection_stmt ::= IF LEFT_PARENTESES expression RIGHT_PARENTESES statement ELSE statement
+                 | IF LEFT_PARENTESES expression RIGHT_PARENTESES statement
+                 ;
+
+iteration_stmt ::= WHILE LEFT_PARENTESES expression RIGHT_PARENTESES statement
+                 ;
+
+return_stmt ::= RETURN SEMICOLON
+              | RETURN expression SEMICOLON
+              ;
+
+expression ::= var ASSIGN expression
+             | simple_expression
+             ;
+
+var ::= ID:id
+      | ID:id LEFT_BRACKETS expression RIGHT_BRACKETS
+      ;
+
+simple_expression ::= additive_expression relop additive_expression
+                    | additive_expression
+                    ;
+
+relop ::= LESS_EQUAL
+        | LESS_THAN
+        | GREATER_THAN
+        | GREATER_EQUAL
+        | EQUALS
+        | NOT_EQUALS
+        ;
+
+additive_expression ::= additive_expression addop term
+                      | term
+                      ;
+
+addop ::= PLUS
+        | MINUS
+        ;
+
+term ::= term mulop factor
+       | factor
+       ;
+
+mulop ::= MULT
+        | DIV
+        ;
+
+factor ::= LEFT_PARENTESES expression RIGHT_PARENTESES
+         | var
+         | call
+         | NUM:n
+         ;
+
+call ::= ID:id LEFT_PARENTESES args RIGHT_PARENTESES
+       ;
+
+args ::= arg_list
+       | /* vazio */
+       ;
+
+arg_list ::= arg_list COMMA expression
+           | expression
+           ;

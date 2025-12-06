@@ -1,0 +1,6 @@
+/*
+   comentário
+
+*/
+
+int x = 0;

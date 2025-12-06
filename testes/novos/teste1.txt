@@ -1,0 +1,13 @@
+int main(void) {
+    int x;
+    int y;
+
+    x=10;
+    y=20;
+
+    if (x < y) {
+        return 1;
+    }
+
+    return 0;
+}

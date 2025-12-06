@@ -1,0 +1,14 @@
+{
+  int a = 3;
+  int b = 4;
+
+  if (a > b) {
+    return void;
+  }
+
+  /*
+
+    comentário
+
+  */
+}
